@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug B1555+375 discovery model",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/b1555",
+      "args": ["${workspaceFolder}/output/b1555/b1555"],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "Build debug",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Debug generic quad lens",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/debug/lens",
+      "args": ["--prefix", "${workspaceFolder}/output/quad/quad", "--time-delay-distance", "1000", "--fermat-grid", "200"],
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb",
+      "preLaunchTask": "Build debug",
+      "stopAtEntry": false
+    }
+  ]
+}

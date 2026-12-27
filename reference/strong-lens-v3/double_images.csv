@@ -1,0 +1,3 @@
+image,theta_x,theta_y,residual_arcsec,detA,mu_signed,mu_abs,parity,type,geometric_arcsec2,mass_potential_arcsec2,shear_potential_arcsec2,fermat_arcsec2,relative_fermat_arcsec2,delay_days,in_field
+1,1.2,0,5.55111512312578e-17,0.166666666666667,6,6,1,minimum,0.5,1.2,0,-0.7,0,0,1
+2,-0.8,-0,5.55111512312578e-17,-0.25,-4,4,-1,saddle,0.5,0.8,0,-0.3,0.4,11.2002012103183,1

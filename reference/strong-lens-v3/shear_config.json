@@ -1,0 +1,9 @@
+{
+  "source_x": 0.089999999999999997, "source_y": 0.040000000000000001, "sigma": 0.044999999999999998,
+  "b": 1, "q": 0.69999999999999996, "gamma1": 0.080000000000000002, "gamma2": 0.040000000000000001,
+  "field_width": 4, "pixels": 800, "samples": 2,
+  "curve_points": 1440, "grid": false,
+  "point_only": false, "solver_steps": 4096, "fermat_grid": 200,
+  "solver_status": "ok", "solver_warnings": 0, "point_image_count": 2,
+  "ring_radius": 0, "time_delay_distance_mpc": 1000
+}

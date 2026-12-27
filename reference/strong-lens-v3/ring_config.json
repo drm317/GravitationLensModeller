@@ -1,0 +1,9 @@
+{
+  "source_x": 0, "source_y": 0, "sigma": 0.050000000000000003,
+  "b": 1, "q": 1, "gamma1": 0, "gamma2": 0,
+  "field_width": 4, "pixels": 800, "samples": 2,
+  "curve_points": 1440, "grid": false,
+  "point_only": false, "solver_steps": 4096, "fermat_grid": 0,
+  "solver_status": "einstein_ring", "solver_warnings": 0, "point_image_count": 0,
+  "ring_radius": 1, "time_delay_distance_mpc": null
+}

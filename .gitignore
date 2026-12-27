@@ -1,0 +1,12 @@
+/build/
+/output/
+/lens
+/b1555
+/test_lens
+/test_point_solver
+/results/
+/examples/generated/
+.cache/
+.venv/
+__pycache__/
+.DS_Store

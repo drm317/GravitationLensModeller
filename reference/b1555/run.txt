@@ -1,0 +1,20 @@
+EdS cosmology: H0=100 h, Ddt=2197.30351167 h^-1 Mpc (z_l=.5,z_s=1.5), alternate 4239.70560001 (1,3)
+
+Direct forward calculation from Table 4
+b=0.256963236 arcsec q=0.4543000 PA=1.968900 deg sigma=133.394000 km/s
+Lens (E,N)=(-0.1651000, -0.2403000)  source=(-0.1801000, -0.1532000) arcsec
+chi2_pos=4.11369 chi2_flux=6.37199 chi2/dof=2.621420
+A  ( 0.0052161,  0.0050667)  mu= 7.99682  delay=0.48054 h^-1 d  ratio=1.00000
+B  (-0.0761642,  0.0442045)  mu=-7.43256  delay=0.49162 h^-1 d  ratio=0.92944
+C  (-0.4131087, -0.0321534)  mu= 2.77743  delay=0.00000 h^-1 d  ratio=0.34732
+D  (-0.1604646, -0.3667518)  mu=-0.50399  delay=2.73241 h^-1 d  ratio=0.06302
+
+Independent local image-plane fit to Table 2
+b=0.252378134 arcsec q=0.4985644 PA=2.702508 deg sigma=132.198541 km/s
+Lens (E,N)=(-0.1690349, -0.2248099)  source=(-0.1821379, -0.1513045) arcsec
+chi2_pos=2.24255 chi2_flux=6.61973 chi2/dof=2.215569
+A  ( 0.0040739,  0.0038691)  mu= 8.99158  delay=0.43889 h^-1 d  ratio=1.00000
+B  (-0.0742505,  0.0453210)  mu=-8.49110  delay=0.44830 h^-1 d  ratio=0.94434
+C  (-0.4112809, -0.0302733)  mu= 3.00252  delay=0.00000 h^-1 d  ratio=0.33393
+D  (-0.1647424, -0.3669168)  mu=-0.67039  delay=2.34766 h^-1 d  ratio=0.07456
+Refit iterations: 7
