@@ -1,9 +1,7 @@
-# GravLens | Modern C development
+# Gravitational Lens Modeller | Modern C development
 
-A ready-to-open Visual Studio Code Dev Container containing the existing
-Strong Lens v3 gravitational lens simulator and the CLASS B1555+375 discovery
-model. Both programs share one C physics library. This is an integration of
-the existing project, not a new fit or a change to the lens equations.
+A ready-to-open Visual Studio Code Dev Container containing a gravitational lens 
+modelling application. The CLASS B1555+375 discovery model can be reproduced and compared.
 
 ## 1. Open on macOS (Apple Silicon or Intel)
 
