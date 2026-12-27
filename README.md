@@ -1,4 +1,4 @@
-# Gravitational Lens Modeller | Modern C development
+# Gravitational Lens Modeller
 
 A ready-to-open Visual Studio Code Dev Container containing a gravitational lens 
 modelling application. The CLASS B1555+375 discovery model can be reproduced and compared.
