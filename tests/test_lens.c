@@ -1,4 +1,5 @@
 #include "lens.h"
+#include "ray_tracing.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +25,22 @@ static Vec2 map(Lens l,Vec2 t) {
     Vec2 b={0,0};check("map",lens_map(l,t,&b));return b;
 }
 
+static void test_ray_tracing(void) {
+    const Lens empty = {0, 1, 0, 0}, sis = {1, 1, 0, 0};
+    const GaussianSource centred = {{0, 0}, 1}, offset = {{-1, 1}, 1};
+    const ImageField field = {3, 3, 1};
+    near("upper left peak", lens_gaussian_pixel(empty, offset, field, 0, 0), 1, 1e-14);
+    near("Einstein radius", lens_gaussian_pixel(sis, centred, field, 2, 1), 1, 1e-14);
+    near("singular sample", lens_gaussian_pixel(sis, centred, field, 1, 1), 0, 0);
+    /* Two samples per axis at offsets +/-0.5 from the pixel centre. */
+    near("Gaussian subpixel mean", lens_gaussian_pixel(empty, centred, (ImageField){2, 1, 2}, 0, 0),
+         exp(-0.25), 1e-14);
+    check("outside field", isnan(lens_gaussian_pixel(empty, centred, field, 3, 0)));
+    check("zero samples", isnan(lens_gaussian_pixel(empty, centred, (ImageField){2, 1, 0}, 0, 0)));
+}
+
 int main(void) {
+    test_ray_tracing();
     const Lens sis={1,1,0,0}, sie={1,.7,.08,.04}, empty={0,1,0,0};
     LensEvaluation e=evaluate(empty,(Vec2){0,0});
     near("empty det",e.det,1,1e-14); near("empty mu",e.mu,1,1e-14);

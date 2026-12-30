@@ -1,6 +1,6 @@
 # Strong-lens v3.0 — point images and time delays
 
-A dependency-free C11 thin-lens simulator for galaxy-scale strong gravitational
+A dependency-free C17 thin-lens simulator for galaxy-scale strong gravitational
 lensing. Version 2 extends the original simulator with an analytical Jacobian,
 signed point-source magnification, parity, critical curves, caustics and
 the singular-origin pseudocaustic. Version 3 adds an image-plane-independent
@@ -29,10 +29,11 @@ Alternatively, on systems with CMake installed:
     ctest --test-dir build --output-on-failure
     ./build/lens
 
-The Makefile runs both numerical and CLI regression tests. The CMake test
-runs both numerical C test executables. A direct compilation command is also possible:
+Both build systems run the numerical and command-line regression tests.
+The following command builds the general simulator directly.
 
-    cc -O3 -std=c11 -Wall -Wextra -Iinclude src/main.c src/lens.c src/point_solver.c -lm -o lens
+    cc -O3 -std=c17 -Wall -Wextra -Iinclude src/main.c src/simulation.c src/output.c \
+        src/lens.c src/ray_tracing.c src/fermat.c src/point_solver.c -lm -o lens
 
 ## Usage
 
@@ -345,8 +346,8 @@ Run make test. Automated tests cover:
   point-only outputs, status metadata and invalid flags.
 
 Finite-difference tolerances and analytical residual tolerances are in
-tests/test_lens.c and tests/test_point_solver.c. The C tests report 3510
-original assertions and 6317 additional point-solver / Fermat assertions. Example results on Linux with GCC using the Makefile:
+tests/test_lens.c and tests/test_point_solver.c. The C tests report 3516
+lens and ray-tracing assertions and 6317 additional point-solver / Fermat assertions. Example results on Linux with GCC using the Makefile:
 
 | Configuration | Captured flux magnification | Max sampled abs(det A) |
 |---|---:|---:|
@@ -358,15 +359,19 @@ original assertions and 6317 additional point-solver / Fermat assertions. Exampl
 
     include/lens.h           Public physics interface
     src/lens.c               SIE/SIS, mapping, Jacobian, curves
-    include/point_solver.h   Image catalogue / Fermat interface
-    src/point_solver.c      Point solver, potential, physical delays
-    src/main.c               CLI, inverse ray tracing, file outputs
+    include/point_solver.h   Image catalogue interface
+    src/point_solver.c       Image search and classification
+    src/fermat.c             Fermat potential and physical delays
+    src/ray_tracing.c        Extended-source sampling
+    src/main.c               Command-line interface
+    src/simulation.c         General simulation outputs
+    src/output.c             Shared file handling
     tests/test_lens.c        Numerical and analytical assertions
     tests/test_point_solver.c Point-solver and Fermat assertions
     tests/test_cli.sh        CLI regression checks
     tools/plot_lens.py       Optional caustic/parity plotting
     tools/plot_arrival.py    Optional image/delay/potential plotting
-    examples/generated/     Precomputed C outputs and diagnostic PNGs
+    examples/generated/     Outputs from make examples
     Makefile                Build, tests and examples
     CMakeLists.txt           Alternative build configuration
 

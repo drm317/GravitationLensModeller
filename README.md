@@ -1,204 +1,185 @@
-# Gravitational Lens Modeller
+# Gravitational Lensing
 
-A ready-to-open Visual Studio Code Dev Container containing a gravitational lens 
-modelling application. The CLASS B1555+375 discovery model can be reproduced and compared.
+This C (C17) project models strong gravitational lensing by a singular isothermal
+ellipsoid (SIE) with optional external shear. A circular mass distribution
+gives the singular isothermal sphere (SIS) limit. The project provides two
+executables that share the same lens equations.
 
-## 1. Open on macOS (Apple Silicon or Intel)
+- **`lens`** calculates point-image positions, signed magnifications, relative
+  arrival times and critical curves. It also renders an extended Gaussian source.
+- **`b1555`** reconstructs the published discovery model of CLASS B1555+375
+  and independently fits the observed image positions and flux ratios.
 
-1. Install and start Docker Desktop: https://www.docker.com/products/docker-desktop/
-2. Install VS Code: https://code.visualstudio.com/
-3. Install the Microsoft **Dev Containers** extension (ms-vscode-remote.remote-containers).
-4. Unzip the archive into your development directory. Open the **gravlens**
-   folder in VS Code (File > Open Folder, or `code .` if the shell command is installed).
-5. Press Cmd+Shift+P, select **Dev Containers: Reopen in Container**.
-6. Wait for the first image build, extension installation, debug build and
-   regression tests. This needs internet access on the Mac for packages.
+## Scientific documentation
 
-The Linux container uses Ubuntu 24.04 LTS on the host architecture, including
-ARM64 on an M-series Mac. Files remain in the project folder on the Mac; no
-separate VM needs managing. Docker Desktop itself supplies a Linux VM.
+The [scientific manual](docs/README.md) includes a [15-chapter theory sequence](docs/theory/README.md),
+[numerical methods](docs/numerical-methods/README.md), [reproducible experiments](docs/experiments/README.md)
+and [scientific references](docs/references/README.md).
 
-The image includes GCC, Clang, clangd, GDB, LLDB, CMake, Ninja, Cppcheck,
-clang-tidy, clang-format, cmocka, GSL, FFTW, OpenBLAS, CFITSIO, NumPy,
-Matplotlib, Pillow, Git and Doxygen. The existing C engine needs only libm;
-the additional libraries are installed for future work, not linked into it.
-Python is installed from Ubuntu packages (no pip or virtualenv required
-inside the container). Keep the workstation's Docker running.
+The [theory-to-code walkthrough](docs/THEORY_TO_CODE.md) follows a two-image
+lens from the deflection equation to the C functions, output columns and
+numerical tests that predict its magnifications and arrival times.
 
-## 2. Build and test
+## Build and verification
 
-Open a VS Code integrated terminal after you have reopened in the container.
-From the project root:
+The numerical code requires a C17 compiler, the C standard library and the
+system mathematics library. The supplied presets require CMake 3.22 or later
+and Ninja. The regression scripts require a POSIX shell and standard Unix
+utilities. Run the following commands from the repository root.
 
-    cmake --preset debug
-    cmake --build --preset debug
-    ctest --preset debug
+```sh
+cmake --preset debug
+cmake --build --preset debug
+ctest --preset debug
+```
 
-| Preset | Compiler | Standard | Purpose |
-|---|---|---|---|
-| debug | GCC | C17 | Day-to-day development and GDB |
-| release | GCC | C17 | Optimised simulations |
-| clang | Clang | C17 | Cross-compiler validation |
-| sanitize | Clang | C17 | AddressSanitizer and UBSan |
-| c23 | Clang | C23 | Experimental adoption of modern C features |
+Each preset creates a separate directory under `build/`. Use the same preset
+for configuration, compilation and testing.
 
-Use the same preset for configure/build/test; e.g. `cmake --preset release`,
-`cmake --build --preset release`, `ctest --preset release`. Clang's C23
-coverage depends on its version. Each preset has an independent build
-directory. The default clangd compilation database is build/debug; to
-inspect code using another preset change its --compile-commands-dir setting
-in .devcontainer/devcontainer.json or the remote VS Code settings.
+| Preset | Compiler command | Purpose |
+|---|---|---|
+| `debug` | `gcc` | C17 development and debugging |
+| `release` | `gcc` | Optimised C17 calculations |
+| `clang` | `clang` | C17 compiler compatibility checks |
+| `sanitize` | `clang` | AddressSanitizer and UndefinedBehaviorSanitizer |
+| `c23` | `clang` | Experimental C23 build |
 
-The 4 CTest groups run the two numerical suites (3,510 + 6,317 assertions),
-the command-line regression script and the B1555 comparison regression
-script. They use temporary output files and leave the reference data intact.
+CTest runs numerical tests for the lens mapping, ray tracing, point-image
+solver and Fermat potential, followed by regression tests for both executables.
+The alternative command `make test` builds and tests the executables in the
+repository root. With Make, use `./lens` and `./b1555` in the examples below.
 
-## 3. Reproduce B1555+375
+### Development container
 
-One command generates both model CSVs and a PNG:
+The [development container](.devcontainer/devcontainer.json) provides a Linux
+toolchain and the plotting dependencies. Start Docker, open the repository in
+Visual Studio Code with the Dev Containers extension installed, and select
+**Dev Containers: Reopen in Container**. The initial setup builds the debug
+preset and runs CTest. The supplied [debug configurations](.vscode/launch.json)
+cover both executables. The container enables process tracing for debugging
+and provides passwordless sudo. Use it with trusted project code.
 
-    cmake --build --preset debug --target plot_b1555
+## General lens simulation
 
-Open output/b1555/b1555_comparison.png in VS Code's Explorer, or open it
-from Finder. Equivalently:
+The default model produces four discrete images. The following calculation
+adopts an illustrative time-delay distance of 1,000 Mpc and samples the
+Fermat potential on a 200 × 200 grid.
 
-    mkdir -p output/b1555
-    ./build/debug/b1555 output/b1555/b1555
-    python3 tools/plot_b1555.py output/b1555/b1555
+```sh
+cmake --build --preset debug --target run_quad
+```
 
-For modelling without plotting use:
+For a circular lens with two discrete images, specify the parameters directly.
+The output directory must exist before execution.
 
-    cmake --build --preset debug --target run_b1555
+```sh
+mkdir -p output/double
+./build/debug/lens .2 0 .05 1 1 0 0 4 --point-only \
+    --time-delay-distance 1000 --fermat-grid 200 --prefix output/double/double
+```
 
-The source includes the observations from Marlow et al. (1999), AJ 118,
-654–658, DOI 10.1086/300987; the published Table 4 parameters and the
-observed and predicted image values are embedded in src/b1555.c.
-The program calculates the historical SIE forward reconstruction and the
-independent local image-plane refit, reporting the two separately.
+| Positional arguments, in order | Default | Definition |
+|---|---|---|
+| `source_x source_y` | `0.04 0.03` | Source centre in arcseconds |
+| `sigma` | `0.045` | Gaussian standard deviation in arcseconds |
+| `b` | `1` | Angular mass normalisation in arcseconds |
+| `q` | `0.7` | Minor-to-major axis ratio |
+| `gamma1 gamma2` | `0 0` | Dimensionless external shear components |
+| `field_width` | `4` | Width of the square image field in arcseconds |
 
-Expected reference values (using the original historical cosmology):
+The lens lies at the origin with its major axis along the x-axis. The solver
+searches independently of the raster field and flags images outside it.
+For a centred source behind a circular lens with zero shear and positive
+mass, the solution is a continuous Einstein ring. Near caustics, check
+solver warnings and increase `--solver-steps` to assess convergence.
 
-| Quantity | Forward model | Independent local refit |
+### Data products
+
+Each filename consists of the output prefix and a suffix from the table.
+
+| Suffix | Contents |
+|---|---|
+| `_images.csv` | Discrete images in arrival order, residuals, parity, magnification and delays |
+| `_critical.csv` | Image-plane critical curve and corresponding source-plane caustic |
+| `_pseudocaustic.csv` | Limiting source positions as rays approach the singular centre |
+| `.pgm`, `_parity.ppm` | Extended-source brightness and parity maps, omitted with `--point-only` |
+| `_grid.csv` | Pixel-centre lens diagnostics requested with `--grid` |
+| `_fermat.csv` | Fermat potential sampled with `--fermat-grid N` |
+| `_config.json` | Input parameters, solver status and warnings |
+
+Relative Fermat potentials are expressed in square arcseconds with respect
+to the earliest discrete image. The `delay_days` column remains empty unless
+`--time-delay-distance` supplies the distance in Mpc, including the lens
+redshift factor. See [Strong-lens model and numerical methods](docs/STRONG_LENS_V3.md)
+for the equations, sampling conventions and limitations. The command
+`./build/debug/lens --help` lists the available options.
+
+## CLASS B1555+375 reconstruction
+
+```sh
+cmake --build --preset debug --target run_b1555
+```
+
+The calculation uses the observations and model parameters reported by
+[Marlow et al. (1999), *The Astronomical Journal*, 118, 654–658](https://doi.org/10.1086/300987).
+The forward calculation uses the rounded parameters in Table 4. The local
+Levenberg–Marquardt fit starts from those parameters and minimises residuals
+for eight position coordinates and three flux ratios from Table 2. Table 5
+provides an independent comparison of the predictions.
+
+The fit assumes 5 milliarcsecond positional uncertainties and independent
+20% flux-density uncertainties. It neglects covariance between ratios that
+share image A as their denominator. The seven fitted parameters leave four
+degrees of freedom.
+
+| Quantity | Table 4 forward calculation | Local refit |
 |---|---:|---:|
-| Reduced chi-squared | 2.621420 | 2.215569 |
+| Reduced χ² | 2.621420 | 2.215569 |
 | Axis ratio | 0.454300 | 0.498564 |
 | Velocity dispersion (km/s) | 133.394 | 132.199 |
-| C-to-D delay (h^-1 days) | 2.73241 | 2.34766 |
+| Predicted delay of D relative to C (h⁻¹ days) | 2.73241 | 2.34766 |
 
-See docs/B1555_DISCOVERY.md for full derivation, the original observations,
-the published predictions, differences and error assumptions. This is a
-close, **not exact** reconstruction of the historical numerical model; the
-time delays are predictions, not measurements.
+These values use the historical Einstein–de Sitter cosmology with assumed
+lens and source redshifts of 0.5 and 1.5. The reconstruction is approximate.
+The [case study](docs/B1555_DISCOVERY.md) describes the redshift assumptions,
+observational constraints and differences from the published predictions.
 
-Generated files: image catalogue, parameter and chi-square table, forward
-and refit critical curves and caustics, refit Fermat surface and comparison
-PNG. These files can be loaded directly into Python or spreadsheet tools.
+The program writes the image catalogue, model parameters, both sets of
+critical curves and caustics, and the refitted Fermat surface to
+`output/b1555/`. With Make, `make reproduce` writes the results to `results/`.
 
-## 4. Run the general lens simulator
+## Figures and reference data
 
-    cmake --build --preset debug --target plot_quad
+Plotting requires Python 3, NumPy, Matplotlib and Pillow. When CMake detects
+Python at configuration time, the following targets regenerate the numerical
+outputs and render PNG figures.
 
-This runs the default elliptical lens with an illustrative time-delay
-distance of 1000 Mpc and generates its image-plane and arrival-time plots
-under output/quad/. To use different parameters:
+```sh
+cmake --build --preset debug --target plot_quad
+cmake --build --preset debug --target plot_b1555
+```
 
-    ./build/debug/lens --help
-    mkdir -p output/double
-    ./build/debug/lens .2 0 .05 1 1 0 0 4 --point-only --time-delay-distance 1000 --fermat-grid 200 --prefix output/double/double
-    python3 tools/plot_arrival.py output/double/double
+The targets overwrite previous runs in `output/quad/` and `output/b1555/`.
+Use a distinct output prefix to retain individual simulations. The
+[archived results](reference/) are available for comparison and remain
+independent of generated outputs.
 
-The 8 positional arguments are source x, source y, source sigma, mass
-normalisation b, axis ratio q, shear gamma1, shear gamma2 and field width
-(angular values in arcsec). For a centred circular Einstein ring:
+## Scientific modules
 
-    mkdir -p output/ring
-    ./build/debug/lens 0 0 .05 1 1 0 0 4 --prefix output/ring/ring
-    python3 tools/plot_lens.py output/ring/ring
+| Operation | Implementation |
+|---|---|
+| Evaluate deflection, lens mapping and Jacobian, trace critical curves and caustics | [lens.c](src/lens.c) |
+| Locate discrete images and classify stationary points | [point_solver.c](src/point_solver.c) |
+| Evaluate the Fermat potential and convert differences to time delays | [fermat.c](src/fermat.c) |
+| Integrate Gaussian surface brightness by inverse ray tracing | [ray_tracing.c](src/ray_tracing.c) |
+| Transform sky coordinates, match images and calculate observational residuals | [b1555_model.c](src/b1555_model.c) |
+| Estimate model parameters by damped least squares | [b1555_fit.c](src/b1555_fit.c) |
 
-See docs/STRONG_LENS_V3.md for the mathematical model, options and output
-formats. Its original usage examples refer to the separate Makefile build
-(and reference outputs); use the build/debug/ paths above with CMake.
+The [public headers](include/) expose the reusable lensing calculations.
+[main.c](src/main.c) and [b1555.c](src/b1555.c) coordinate the two workflows.
+[simulation.c](src/simulation.c) and [b1555_report.c](src/b1555_report.c)
+produce the corresponding data products using shared [file handling](src/output.c).
 
-## 5. Debug in VS Code
+## Licence
 
-From the Run and Debug view choose **Debug B1555+375 discovery model** or
-**Debug generic quad lens**. Place a breakpoint in src/b1555.c, src/main.c
-or the shared src/lens.c / src/point_solver.c and press F5. A pre-launch
-task creates the output directories and performs a debug build.
-
-Use Terminal > Run Task for **Generate B1555 model and plot**, **Generate
-quad model and plots**, **Run regression tests**, or **Run sanitizer tests**.
-Cmd+Shift+B runs the default debug build.
-
-Static analysis (run after configuring debug):
-
-    clang-tidy -p build/debug src/lens.c src/point_solver.c src/b1555.c src/main.c
-    cppcheck --enable=warning,style,performance,portability -Iinclude src
-
-Formatting on save is enabled with the supplied .clang-format; the
-original source formatting is retained in the delivered archive.
-
-## 6. Architecture
-
-    gravlens/
-      .devcontainer/       Docker and VS Code Dev Container
-      .vscode/             Build, run, test and GDB configurations
-      include/             Lens API and point-image solver API
-      src/
-        lens.c             Analytic SIE/SIS and external shear library
-        point_solver.c     Image finding, parity and Fermat delays
-        main.c             General-purpose simulator CLI (lens)
-        b1555.c            Historical discovery model and local fit (b1555)
-      tests/               Numerical and CLI regression suites
-      tools/               Python plotting scripts (headless PNG output)
-      docs/                Original scientific documentation
-      reference/           Archived results from the two earlier projects
-      CMakeLists.txt       Shared library, executables, tests, plotting targets
-      CMakePresets.json    GCC, Clang, C23, sanitizer configurations
-      Makefile             Fallback native GCC/Clang build
-      build/               Generated build trees (not supplied)
-      output/              Generated results (not supplied)
-
-The custom run/plot targets always regenerate their respective outputs in
-output/ and overwrite previous runs there regardless of preset. To preserve
-a new run, copy its files or use a separate output prefix. Archived files
-in reference/ are kept unchanged and serve as comparison examples, not
-required inputs. They include earlier PNGs, CSVs and images, so you can
-inspect them before running the container.
-
-### Fallback without CMake
-
-Use `make test` from the project root if you have GCC or Clang, make, a
-POSIX shell and standard command-line utilities. It builds the executables
-in the project root, not build/debug. To regenerate B1555:
-`make reproduce`, then `python3 tools/plot_b1555.py results/b1555`
-(with NumPy, Matplotlib and Pillow installed). `make clean` deletes the
-root binaries and generated generic example outputs, not reference data.
-
-## 7. Verification and limitations
-
-Validated on Linux with GCC 14.2 using both C17 debug (-O0 -g) and optimised
-(-O2) builds: all 9,827 original numerical assertions and both CLI
-regression scripts passed. All three plotting scripts ran successfully with
-fresh simulation output. The B1555 console output matched the archived
-reference output exactly. The source, headers, original regression tests
-and plotting scripts match the prior saved B1555 project byte-for-byte;
-the v3 shared physics sources and headers also match.
-
-Both executables also compiled in GCC's C2x mode, and the B1555 run matched the
-archived console output. The point-solver numerical suite passed under GCC
-UBSan. The original source has one sign-conversion warning in the PGM writer
-under the additional -Wconversion flag. It was left unchanged to preserve the
-existing simulator.
-
-Docker, CMake, Ninja and Clang were not installed on the verification host;
-the actual Docker build, CMake presets, Clang/ASan and interactive VS Code GDB
-session could not be executed here. These are configured, not runtime-verified
-on macOS. The supplied Makefile provides a verified alternative compilation
-route. Docker package versions are not immutably pinned. The container enables
-SYS_PTRACE for development debugging and passwordless sudo for the local
-development user; use it only with trusted project code. No ports are exposed.
-
-The scientific limitations and assumptions remain those in the original
-scientific documentation. Neither the data nor the model equations were
-changed as part of this integration.
+The project is distributed under the [Apache License, Version 2.0](LICENSE).

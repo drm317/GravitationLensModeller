@@ -17,15 +17,20 @@ elseif(ENABLE_SANITIZERS)
   message(FATAL_ERROR "Sanitizer preset requires GCC or Clang")
 endif()
 
-add_library(lensing STATIC src/lens.c src/point_solver.c)
+add_library(lensing STATIC
+  src/lens.c
+  src/fermat.c
+  src/point_solver.c
+  src/ray_tracing.c
+)
 target_include_directories(lensing PUBLIC include)
 if(NOT MSVC)
   target_link_libraries(lensing PUBLIC m)
 endif()
 
-add_executable(lens src/main.c)
+add_executable(lens src/main.c src/simulation.c src/output.c)
 target_link_libraries(lens PRIVATE lensing)
-add_executable(b1555 src/b1555.c)
+add_executable(b1555 src/b1555.c src/b1555_model.c src/b1555_fit.c src/b1555_report.c src/output.c)
 target_link_libraries(b1555 PRIVATE lensing)
 
 include(CTest)

@@ -1,13 +1,9 @@
 #ifndef POINT_SOLVER_H
 #define POINT_SOLVER_H
-#include "lens.h"
+#include "fermat.h"
 #include <stddef.h>
 
 #define LENS_MAX_IMAGES 32
-
-typedef struct {
-    double geometric, mass, shear, total; /* arcsec^2 */
-} FermatPotential;
 
 typedef enum {
     IMAGE_MINIMUM, IMAGE_SADDLE, IMAGE_MAXIMUM, IMAGE_CRITICAL
@@ -39,8 +35,6 @@ typedef struct {
     double ring_radius; /* only for SOLVE_RING */
 } ImageSolution;
 
-/* Potential is continuous at the singular origin (unlike the deflection). */
-bool lens_fermat(Lens l, Vec2 theta, Vec2 source, FermatPotential *out);
 /* Bounded angular solve: steps >= 64; increase near degenerate configurations.
  * Returns false on invalid input, capacity exhaustion or numerical failure.
  * A ring is a non-discrete solution, never represented as sampled point images.
@@ -48,7 +42,4 @@ bool lens_fermat(Lens l, Vec2 theta, Vec2 source, FermatPotential *out);
 bool lens_solve_images(Lens l, Vec2 source, int steps, ImageSolution *out);
 const char *image_type_name(ImageType type);
 const char *solve_status_name(SolveStatus status);
-/* Ddt is the time-delay distance (1+z_l)D_l D_s/D_ls, in Mpc.
- * It already includes the lens-redshift factor. Returns NaN for invalid input. */
-double lens_delay_days(double relative_fermat_arcsec2, double Ddt_mpc);
 #endif

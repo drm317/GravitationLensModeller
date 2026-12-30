@@ -6,14 +6,16 @@ LDLIBS += -lm
 .PHONY: all test clean examples
 all: lens b1555
 
-lens: src/main.c src/lens.c src/point_solver.c include/lens.h include/point_solver.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) src/main.c src/lens.c src/point_solver.c $(LDLIBS) -o $@
+LENSING = src/lens.c src/fermat.c src/point_solver.c src/ray_tracing.c
+HEADERS = include/lens.h include/fermat.h include/point_solver.h include/ray_tracing.h
 
-test_lens: tests/test_lens.c src/lens.c include/lens.h include/point_solver.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) tests/test_lens.c src/lens.c $(LDLIBS) -o $@
+lens: src/main.c src/simulation.c src/simulation.h src/output.c src/output.h
+b1555: src/b1555.c src/b1555_model.c src/b1555_fit.c src/b1555_report.c src/b1555.h src/output.c src/output.h
+test_lens: tests/test_lens.c
+test_point_solver: tests/test_point_solver.c
 
-test_point_solver: tests/test_point_solver.c src/lens.c src/point_solver.c include/lens.h include/point_solver.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) tests/test_point_solver.c src/lens.c src/point_solver.c $(LDLIBS) -o $@
+lens b1555 test_lens test_point_solver: $(LENSING) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $(filter %.c,$^) $(LDLIBS) -o $@
 
 test: lens test_lens test_point_solver b1555
 	./test_lens
@@ -31,9 +33,6 @@ examples: lens
 clean:
 	rm -f lens test_lens test_point_solver b1555
 	rm -rf examples/generated
-
-b1555: src/b1555.c src/lens.c src/point_solver.c include/lens.h include/point_solver.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) src/b1555.c src/lens.c src/point_solver.c $(LDLIBS) -o $@
 
 .PHONY: reproduce
 reproduce: b1555

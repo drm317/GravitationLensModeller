@@ -1,6 +1,6 @@
 # CLASS B1555+375 — 1999 discovery model reproduction
 
-This is a standalone C11 case study built on the Strong Lens v3.0 C physics
+This is a standalone C17 case study built on the Strong Lens v3.0 C physics
 library. It reproduces **Marlow et al. (1999), Astronomical Journal 118,
 654–658, DOI [10.1086/300987](https://doi.org/10.1086/300987)**,
 specifically Tables 2, 4 and 5 and the critical-curve/caustic analysis of Fig. 6.
@@ -29,11 +29,11 @@ Or to specify an output prefix (parent directory must exist):
 
     ./b1555 results/b1555
 
-The original general-purpose simulator can still be built with make lens.
-See STRONG_LENS_V3.md for its usage; the original generic precomputed examples
-are not bundled here, but can be generated with make examples. The new case
-program is in src/b1555.c, using include/lens.h, include/point_solver.h,
-src/lens.c and src/point_solver.c unmodified.
+The case study uses the shared lensing library. The entry point in
+`src/b1555.c` coordinates model evaluation (`src/b1555_model.c`), parameter
+estimation (`src/b1555_fit.c`) and reporting (`src/b1555_report.c`).
+See [the general simulator guide](STRONG_LENS_V3.md) for the underlying
+physics and the examples available through `make examples`.
 
 Optional plotting requires Python, NumPy and Matplotlib:
 
