@@ -12,7 +12,7 @@ D_{\Delta t}=(1+z_l)\frac{D_lD_s}{D_{ls}},\qquad
 $$
 
 The factor $1+z_l$ accounts for time dilation at the deflector.
-[`lens_delay_days`](../../src/fermat.c) takes the complete distance in
+[`Fermat.delayDays`](../../src/main/java/lensing/physics/Fermat.java) takes the complete distance in
 Mpc. For potential differences in arcsec² it evaluates the numerical
 conversion
 
@@ -26,7 +26,7 @@ $$
 
 Both angular factors require conversion. A nonpositive distance or a
 nonfinite argument yields `NAN`. Without `--time-delay-distance`,
-[`write_catalogue`](../../src/simulation.c) leaves `delay_days` blank.
+[`Simulation.catalogue`](../../src/main/java/lensing/cli/Simulation.java) leaves `delay_days` blank.
 
 ## Analytic double
 

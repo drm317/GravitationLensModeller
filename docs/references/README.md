@@ -19,6 +19,6 @@
 
 - D. R. Marlow et al. (1999), [CLASS B1555+375: A New Four-Image Gravitational Lens System](https://doi.org/10.1086/300987), *The Astronomical Journal* **118**, 654–658. [Author-hosted PDF](https://www.aoc.nrao.edu/~smyers/papers/1999AJ.Marlow.118.654-658.pdf). The reconstruction uses Table 2 for observations, Table 4 for the model seed and Table 5 for predictions to compare against.
 
-The [archived calculations](../../reference/README.md) are generated model outputs. The [case study](../B1555_DISCOVERY.md) documents how the paper's data enter the calculation.
+The [archived calculations](../../src/test/resources/reference/README.md) are generated model outputs. The [case study](../B1555_DISCOVERY.md) documents how the paper's data enter the calculation.
 
 [Manual](../README.md) · [Theory](../theory/README.md)

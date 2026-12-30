@@ -3,27 +3,19 @@
   "configurations": [
     {
       "name": "Debug B1555+375 discovery model",
-      "type": "cppdbg",
+      "type": "java",
       "request": "launch",
-      "program": "${workspaceFolder}/build/debug/b1555",
-      "args": ["${workspaceFolder}/output/b1555/b1555"],
-      "cwd": "${workspaceFolder}",
-      "MIMode": "gdb",
-      "miDebuggerPath": "/usr/bin/gdb",
-      "preLaunchTask": "Build debug",
-      "stopAtEntry": false
+      "mainClass": "lensing.b1555.B1555",
+      "args": ["output/b1555/b1555"],
+      "preLaunchTask": "Build Java 21"
     },
     {
       "name": "Debug generic quad lens",
-      "type": "cppdbg",
+      "type": "java",
       "request": "launch",
-      "program": "${workspaceFolder}/build/debug/lens",
-      "args": ["--prefix", "${workspaceFolder}/output/quad/quad", "--time-delay-distance", "1000", "--fermat-grid", "200"],
-      "cwd": "${workspaceFolder}",
-      "MIMode": "gdb",
-      "miDebuggerPath": "/usr/bin/gdb",
-      "preLaunchTask": "Build debug",
-      "stopAtEntry": false
+      "mainClass": "lensing.cli.Main",
+      "args": ["--prefix", "output/quad/quad", "--time-delay-distance", "1000", "--fermat-grid", "200"],
+      "preLaunchTask": "Build Java 21"
     }
   ]
 }

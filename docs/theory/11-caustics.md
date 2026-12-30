@@ -10,7 +10,7 @@ $$
 R_\mathrm{crit}(\varphi)M\boldsymbol n-\boldsymbol\alpha_m(\boldsymbol n).
 $$
 
-Each row of [`quad_critical.csv`](../../reference/strong-lens-v3/quad_critical.csv)
+Each row of [`quad_critical.csv`](../../src/test/resources/reference/strong-lens-v3/quad_critical.csv)
 pairs a critical point (`theta_x`, `theta_y`) with its caustic point
 (`beta_x`, `beta_y`). For an SIS without shear the whole circle maps to
 the source origin. Ellipticity can unfold this point into a curve with
@@ -23,7 +23,7 @@ merge and on the other side they disappear. At a cusp three nearby
 images can merge. The [cusp experiment](../experiments/README.md)
 samples the two sides of the positive horizontal cusp.
 
-![Four-image model with image-plane critical curve and mapped source-plane caustic](../../reference/strong-lens-v3/quad_analysis.png)
+![Four-image model with image-plane critical curve and mapped source-plane caustic](../../src/test/resources/reference/strong-lens-v3/quad_analysis.png)
 
 ## The singular boundary
 
@@ -33,7 +33,7 @@ $$
 \boldsymbol\beta_\mathrm{pseudo}(\varphi)=-\boldsymbol\alpha_m(\boldsymbol n).
 $$
 
-The shear term vanishes in this limit. [`lens_pseudocaustic`](../../src/lens.c)
+The shear term vanishes in this limit. [`Lens.pseudocaustic`](../../src/main/java/lensing/physics/Lens.java)
 evaluates the deflection on a unit circle and negates it. Crossing this
 boundary can remove one image at the singularity without a divergent
 magnification. The SIS example has a pseudocaustic of radius $b$.

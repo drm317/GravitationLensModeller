@@ -4,7 +4,7 @@ Run the blocks in order from the project root in one POSIX shell.
 The temporary directory keeps generated files separate from archived results.
 
 ```sh
-make lens b1555
+mvn compile
 out=$(mktemp -d)
 echo "$out"
 ```
@@ -63,12 +63,12 @@ with the point-source total of approximately 17.81314.
 
 ```sh
 ./b1555 "$out/b1555"
-make test
+mvn test
 ```
 
 The published parameter reconstruction gives a reduced chi-square near
 2.62142. The local refit gives about 2.21557. Check the separate position
-and flux contributions against the [archived run](../../reference/b1555/run.txt).
+and flux contributions against the [archived run](../../src/test/resources/reference/b1555/run.txt).
 The [case study](../B1555_DISCOVERY.md) explains the fit assumptions.
 The predicted time delays are excluded from the fit objective.
 

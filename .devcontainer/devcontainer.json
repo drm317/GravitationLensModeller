@@ -1,28 +1,8 @@
 {
-  "name": "GravLens | Modern C",
+  "name": "Gravitational Lensing | Java 21",
   "build": { "dockerfile": "Dockerfile" },
-  "remoteUser": "developer",
-  "runArgs": ["--cap-add=SYS_PTRACE"],
   "customizations": {
-    "vscode": {
-      "extensions": [
-        "llvm-vs-code-extensions.vscode-clangd",
-        "ms-vscode.cmake-tools",
-        "ms-vscode.cpptools",
-        "ms-python.python"
-      ],
-      "settings": {
-        "C_Cpp.intelliSenseEngine": "disabled",
-        "cmake.useCMakePresets": "always",
-        "cmake.configureOnOpen": false,
-        "clangd.arguments": ["--compile-commands-dir=build/debug"],
-        "python.defaultInterpreterPath": "/usr/bin/python3",
-        "[c]": {
-          "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
-          "editor.formatOnSave": true
-        }
-      }
-    }
+    "vscode": { "extensions": ["vscjava.vscode-java-pack"] }
   },
-  "postCreateCommand": "cmake --preset debug && cmake --build --preset debug && ctest --preset debug"
+  "postCreateCommand": "mvn verify"
 }

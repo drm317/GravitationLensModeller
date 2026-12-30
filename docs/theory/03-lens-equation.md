@@ -17,7 +17,7 @@ All angular terms may use arcseconds consistently. The general simulator
 takes $b$ as an angular input. Applying $D_{ls}/D_s$ again would rescale
 the lens incorrectly.
 
-[`lens_map`](../../src/lens.c) computes the components directly,
+[`Lens.map`](../../src/main/java/lensing/physics/Lens.java) computes the components directly,
 
 $$
 \begin{aligned}
@@ -27,7 +27,7 @@ $$
 $$
 
 Each regular ray has one mapped position. Many rays may map to the same
-source. [`lens_solve_images`](../../src/point_solver.c) searches for all
+source. [`PointSolver.solve`](../../src/main/java/lensing/physics/PointSolver.java) searches for all
 roots of $\boldsymbol\beta(\boldsymbol\theta)-\boldsymbol\beta_s=0$.
 The catalogue records the Euclidean norm of this difference in
 `residual_arcsec`. A small residual verifies an individual root. It

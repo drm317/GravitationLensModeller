@@ -32,13 +32,13 @@ equally. The total potential is $\psi=\psi_m+\psi_\mathrm{ext}$.
 
 ## Reading the stored quantities
 
-[`lens_fermat`](../../src/fermat.c) stores these two contributions in
-[`FermatPotential.mass` and `shear`](../../include/fermat.h) in arcsec².
+[`Fermat.at`](../../src/main/java/lensing/physics/Fermat.java) stores these two contributions in
+[`Fermat.mass` and `shear`](../../src/main/java/lensing/physics/Fermat.java) in arcsec².
 Their sum is the lensing potential. The field `total` is the geometric
 term **minus** this sum.
 
 For an SIS, $\psi_m=bR$ is continuous at $R=0$ even though its gradient
-has no unique direction. `lens_fermat` explicitly bypasses the deflection
+has no unique direction. `Fermat.at` explicitly bypasses the deflection
 call there. A finite central potential sample is therefore valid in an
 arrival grid but cannot by itself identify a central image.
 

@@ -1,6 +1,6 @@
 # Strong-lens v3.0 — point images and time delays
 
-A dependency-free C17 thin-lens simulator for galaxy-scale strong gravitational
+A dependency-free Java 21 thin-lens simulator for galaxy-scale strong gravitational
 lensing. Version 2 extends the original simulator with an analytical Jacobian,
 signed point-source magnification, parity, critical curves, caustics and
 the singular-origin pseudocaustic. Version 3 adds an image-plane-independent
@@ -11,29 +11,10 @@ defaults, output image format and SIE normalisation are retained.
 
 ## Quick start (macOS or Linux)
 
-On macOS, install Apple's Command Line Tools if you do not already have them:
+From the project directory, use a JDK 21 or newer, Maven and a POSIX shell.
 
-    xcode-select --install
-
-Extract the archive, then from its project directory:
-
-    make
-    make test
+    mvn package
     ./lens
-
-No external libraries are required: only the C standard library and libm.
-Alternatively, on systems with CMake installed:
-
-    cmake -S . -B build
-    cmake --build build
-    ctest --test-dir build --output-on-failure
-    ./build/lens
-
-Both build systems run the numerical and command-line regression tests.
-The following command builds the general simulator directly.
-
-    cc -O3 -std=c17 -Wall -Wextra -Iinclude src/main.c src/simulation.c src/output.c \
-        src/lens.c src/ray_tracing.c src/fermat.c src/point_solver.c -lm -o lens
 
 ## Usage
 
@@ -137,15 +118,10 @@ metadata reports the radius and the status einstein_ring.
 The edge brightness warning is a heuristic only: an image entirely outside the
 field can still be missed, so check the field and repeat at larger resolutions.
 
-For optional plotting, Python with NumPy, Matplotlib and Pillow is needed.
-The plotter reads the C-generated PGM, PPM and CSVs; it does not reimplement
-the lens equation.
+The Java plotter reads the PGM, PPM, JSON and CSV files from a run.
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install numpy matplotlib pillow
-    python tools/plot_lens.py quad
-    python tools/plot_arrival.py quad
+    ./plot lens quad
+    ./plot arrival quad
 
 A four-panel analysis PNG is generated, showing lensed emission and critical
 curve, parity, complete source-plane topology, and caustic detail with the
@@ -154,9 +130,8 @@ point-image positions over the lensed brightness and Fermat surface, a
 relative delay chart and the image catalogue. It requires a run with
 --fermat-grid and without --point-only.
 
-Precomputed examples (including actual output CSVs, images and configs) are
-in examples/generated. Run make examples to regenerate the C outputs; rerun
-the plotter to refresh each analysis PNG.
+Archived outputs are in `src/test/resources/reference/strong-lens-v3`. Run `java -cp target/lensing.jar lensing.cli.Examples`
+to regenerate the numerical files under `examples/generated`.
 
 ## Physics and derivation
 
@@ -251,7 +226,7 @@ F'' is searched on a uniform angular mesh. Its sign-change roots partition
 intervals for F', whose roots partition intervals for F. Bracketed roots are
 refined by bisection. This resolves nearby root pairs at folds and triplets
 near cusps without relying on the rendered image resolution. Each candidate
-is mapped back to the source with the original C lens equation and checked
+is mapped back to the source with the lens equation and checked
 for a source-plane residual within 2e-10 times the angular scale max(b,|beta|).
 The pure shear/no-mass and unsheared SIS cases are solved analytically.
 
@@ -322,7 +297,7 @@ For the extended default source it is 19.82848373 over the specified raster.
 
 ## Validation
 
-Run make test. Automated tests cover:
+Run mvn test. Automated tests cover:
 
 - The identity mapping and pure external shear with zero mass.
 - Analytical SIS image positions and signed magnifications for beta_x=.2
@@ -346,8 +321,8 @@ Run make test. Automated tests cover:
   point-only outputs, status metadata and invalid flags.
 
 Finite-difference tolerances and analytical residual tolerances are in
-tests/test_lens.c and tests/test_point_solver.c. The C tests report 3516
-lens and ray-tracing assertions and 6317 additional point-solver / Fermat assertions. Example results on Linux with GCC using the Makefile:
+[PhysicsTest.java](../src/test/java/lensing/physics/PhysicsTest.java).
+The following archived values illustrate the expected scale of roundoff.
 
 | Configuration | Captured flux magnification | Max sampled abs(det A) |
 |---|---:|---:|
@@ -357,23 +332,10 @@ lens and ray-tracing assertions and 6317 additional point-solver / Fermat assert
 
 ## Project layout
 
-    include/lens.h           Public physics interface
-    src/lens.c               SIE/SIS, mapping, Jacobian, curves
-    include/point_solver.h   Image catalogue interface
-    src/point_solver.c       Image search and classification
-    src/fermat.c             Fermat potential and physical delays
-    src/ray_tracing.c        Extended-source sampling
-    src/main.c               Command-line interface
-    src/simulation.c         General simulation outputs
-    src/output.c             Shared file handling
-    tests/test_lens.c        Numerical and analytical assertions
-    tests/test_point_solver.c Point-solver and Fermat assertions
-    tests/test_cli.sh        CLI regression checks
-    tools/plot_lens.py       Optional caustic/parity plotting
-    tools/plot_arrival.py    Optional image/delay/potential plotting
-    examples/generated/     Outputs from make examples
-    Makefile                Build, tests and examples
-    CMakeLists.txt           Alternative build configuration
+See the [scientific modules](../README.md#scientific-modules) for the
+Java implementation. The [angular search](../src/main/java/lensing/physics/AngularSearch.java)
+and [numerical tests](../src/test/java/lensing/physics/PhysicsTest.java) cover
+the derivative partitions and near-caustic cases.
 
 ## Scope and next steps
 
@@ -383,8 +345,7 @@ Gaussian source, one lens plane, uniform external shear. No PSF, noise, FITS, re
 fitting of observed data, or compact substructure yet. Image parity is evaluated
 at pixel centres; finite sources may intersect multiple parity regions. This
 release has been checked against analytical and finite-difference tests, but not
-independently against an external modelling package. The Makefile was tested on
-Linux; native macOS and CMake builds were not executed here.
+independently against an external modelling package.
 
 Natural next steps: cosmological angular-diameter distances and time-delay distance from redshifts,
 lens/source position angle and offsets, Sérsic source, NFW or composite mass

@@ -32,7 +32,7 @@ $\boldsymbol t=(-\sin\varphi,\cos\varphi)$ and
 $u=\sqrt{q^2\cos^2\varphi+\sin^2\varphi}$. The mass Hessian is
 $H=K\boldsymbol t\boldsymbol t^T$ with $K=b\sqrt q/(Ru)$.
 Its trace is $K$ since $\boldsymbol t$ has unit length.
-[`lens_evaluate`](../../src/lens.c) therefore returns
+[`Lens.evaluate`](../../src/main/java/lensing/physics/Lens.java) therefore returns
 
 $$
 \text{kappa}=\frac{K}{2}=\frac{b\sqrt q}{2\sqrt{q^2x^2+y^2}}.

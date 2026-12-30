@@ -20,9 +20,9 @@ determinant is constant and positive, so the curve is absent.
 
 ## Sampling and validation
 
-[`lens_critical`](../../src/lens.c) evaluates this radius analytically
+[`Lens.critical`](../../src/main/java/lensing/physics/Lens.java) evaluates this radius analytically
 and returns both $R_\mathrm{crit}\boldsymbol n$ and its mapped position.
-[`write_curves`](../../src/simulation.c) samples the angle in radians.
+[`Simulation.curves`](../../src/main/java/lensing/cli/Simulation.java) samples the angle in radians.
 The option `--curve-points` controls the polygonal representation.
 The image pixel count has no role in this calculation.
 
@@ -30,7 +30,7 @@ With zero external shear the intercepts are
 $R_\mathrm{crit}(0)=b/\sqrt q$ and
 $R_\mathrm{crit}(\pi/2)=b\sqrt q$. For $b=1$, $q=0.7$ these are
 1.195229 and 0.836660 arcsec. Both tend to the Einstein radius as
-$q\to1$. [`test_lens.c`](../../tests/test_lens.c) checks the intercepts,
+$q\to1$. [`PhysicsTest.java`](../../src/test/java/lensing/physics/PhysicsTest.java) checks the intercepts,
 the determinant on the curve and the signs at 99% and 101% of the radius.
 
 ---

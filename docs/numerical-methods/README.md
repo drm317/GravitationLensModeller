@@ -17,7 +17,7 @@ $$
 The denominator is positive under the shear bound. A negative radius
 fails the direction condition. The singular centre is excluded for $b>0$.
 
-[`angular`](../../src/point_solver.c) uses
+[`AngularSearch.angular`](../../src/main/java/lensing/physics/AngularSearch.java) uses
 $\boldsymbol m'=M\boldsymbol t$ and
 $\boldsymbol v'=k\boldsymbol t$ with $k=b\sqrt q/u$. Thus
 
@@ -27,8 +27,8 @@ k\boldsymbol m\times\boldsymbol t.
 $$
 
 Two close roots can fall into one mesh interval with identical endpoint
-signs. `second_roots` brackets sign changes of $F''$ on a regular angular
-mesh. `lower_roots` uses those boundaries to locate the extrema of $F$
+signs. `AngularSearch.roots` brackets sign changes of $F''$ on a regular angular
+mesh. `crossings` uses those boundaries to locate the extrema of $F$
 and then the roots of $F$. Bisection takes at most 70 iterations.
 The periodic endpoints represent the same ray. The mass-free and
 unsheared spherical branches use exact solutions.
@@ -48,8 +48,7 @@ the angular function tolerance is $64\epsilon_\mathrm{double}L$.
 
 The solver also estimates source distance to a polygonal caustic.
 A warning can occur even when every returned determinant is well resolved.
-Inspect [`ImageSolution`](../../include/point_solver.h) after checking the
-function return value. Finite sampling can miss structure in $F''$.
+Inspect [`PointSolver.Solution`](../../src/main/java/lensing/physics/PointSolver.java) for status and warnings. Finite sampling can miss structure in $F''$.
 Repeat with doubled `--solver-steps` and compare image positions, parity,
 magnifications and delays. A low residual alone cannot certify completeness.
 
@@ -62,21 +61,21 @@ magnifications and delays. A low residual alone cannot certify completeness.
 | `--curve-points N` | Angular sampling of the analytic critical curve |
 | `--fermat-grid N` | Samples of the fixed-source arrival surface |
 
-[`write_rasters`](../../src/simulation.c) evaluates parity at the pixel
+[`Simulation.rasters`](../../src/main/java/lensing/cli/Simulation.java) evaluates parity at the pixel
 centre and brightness over subpixels. Near a critical curve the parity
 can change within one pixel. Increase field width at fixed pixel scale
 to test lost flux separately from discretisation.
 
 ## B1555+375 parameter estimation
 
-[`evaluate_model`](../../src/b1555_model.c) matches four images to the
+[`B1555Model.evaluate`](../../src/main/java/lensing/b1555/B1555Model.java) matches four images to the
 observations by minimising squared position differences over all 24
 assignments. It enforces the observed parity pattern. The residual vector
 contains eight coordinate offsets divided by 0.005 arcsec and three flux
 ratio errors divided by $\sqrt2(0.2)r_i$ for observed ratios $r_i=F_i/F_A$.
 This diagonal approximation ignores covariance from the common denominator.
 
-[`fit_model`](../../src/b1555_fit.c) uses central differences in seven
+[`B1555Fit.fit`](../../src/main/java/lensing/b1555/B1555Fit.java) uses central differences in seven
 scaled parameters and a damped least-squares step,
 
 $$

@@ -34,7 +34,7 @@ $$
 \end{pmatrix}.
 $$
 
-In [`lens_deflect`](../../src/lens.c), `c` and `s` are direction cosines,
+In [`Lens.deflect`](../../src/main/java/lensing/physics/Lens.java), `c` and `s` are direction cosines,
 `r` is $u$ and `k` is the common prefactor. Normalisation removes radial
 dependence. The function returns the mass contribution alone.
 

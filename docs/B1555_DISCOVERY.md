@@ -1,6 +1,6 @@
 # CLASS B1555+375 — 1999 discovery model reproduction
 
-This is a standalone C17 case study built on the Strong Lens v3.0 C physics
+This is a standalone Java 21 case study built on the Strong Lens v3.0 physics
 library. It reproduces **Marlow et al. (1999), Astronomical Journal 118,
 654–658, DOI [10.1086/300987](https://doi.org/10.1086/300987)**,
 specifically Tables 2, 4 and 5 and the critical-curve/caustic analysis of Fig. 6.
@@ -19,30 +19,26 @@ Two experiments are deliberately separated:
 
 ## Run (macOS or Linux)
 
-The only C dependency is libm. To build and reproduce:
+Use JDK 21 or newer and Maven to reproduce the results.
 
-    make b1555
-    make reproduce
-    make test
+    mvn package
+    mkdir -p results
+    ./b1555 results/b1555
 
 Or to specify an output prefix (parent directory must exist):
 
-    ./b1555 results/b1555
+    ./b1555 results/alternative
 
-The case study uses the shared lensing library. The entry point in
-`src/b1555.c` coordinates model evaluation (`src/b1555_model.c`), parameter
-estimation (`src/b1555_fit.c`) and reporting (`src/b1555_report.c`).
+[B1555.java](../src/main/java/lensing/b1555/B1555.java) coordinates the
+[forward model](../src/main/java/lensing/b1555/B1555Model.java),
+[local refit](../src/main/java/lensing/b1555/B1555Fit.java) and reports.
 See [the general simulator guide](STRONG_LENS_V3.md) for the underlying
-physics and the examples available through `make examples`.
+physics and the examples available through `java -cp target/lensing.jar lensing.cli.Examples`.
 
-Optional plotting requires Python, NumPy and Matplotlib:
+Generate a comparison figure from the CSV files with the Java plotter.
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install numpy matplotlib
-    python tools/plot_b1555.py results/b1555
+    ./plot b1555 results/b1555
 
-This uses C-produced CSVs and does not reproduce the original figure's pixels.
 The new plot visualises the reconstructed critical and source-plane curves,
 observed positions, predicted point positions, flux ratios and arrival times.
 
@@ -99,7 +95,7 @@ and b is converted to arcsec. The forward model gives b=0.2569632355 arcsec
 and Ddt=2197.3035117 h^-1 Mpc. Note b is a mass normalisation, not necessarily
 the observed half-separation for a flattened lens.
 
-The C solver integrates no empirical correction: it uses exact standard c,
+The Java solver integrates no empirical correction: it uses exact standard c,
 the rounded Table 4 values and the v3 analytical SIE deflection, Jacobian
 and Fermat potential. A physical delay is calculated using the time-delay
 distance and the relative Fermat potential, with arcsec^2 -> rad^2 conversion.
@@ -112,7 +108,7 @@ cosmology fixed. The predicted delays are not observed time delays.
 Direct Table 4 reconstruction vs Table 5 (coordinates in arcsec,
 time delays relative to C in h^-1 days):
 
-| Image | Paper E,N | C E,N | Paper signed mu | C signed mu | Paper delay | C delay |
+| Image | Paper E,N | Java E,N | Paper signed mu | Java signed mu | Paper delay | Java delay |
 |---|---|---|---:|---:|---:|---:|
 | A | .0039,.0056 | .005216,.005067 | 8.20 | 7.99682 | .48 | .480543 |
 | B | -.0753,.0436 | -.076164,.044204 | -7.64 | -7.43256 | .49 | .491618 |
@@ -140,11 +136,11 @@ the ratio uncertainty is sqrt(2)*.20*r, propagating the two independent
 20% flux uncertainties and neglecting covariance between ratios sharing A.
 This is an explicit reconstruction assumption, not a measured full covariance
 matrix. With the actual rounded Table 5 predictions this definition gives
-chi2/dof=2.63859, consistent with the published 2.6. The direct C model gives
+chi2/dof=2.63859, consistent with the published 2.6. The direct Java model gives
 2.62142. If instead 20% is assigned directly to each ratio, the rounded
 Table 5 reduced chi-square is 4.31048, not 2.6.
 
-| Ratio | MERLIN observed | Paper | C forward | Local refit |
+| Ratio | MERLIN observed | Paper | Java forward | Local refit |
 |---|---:|---:|---:|---:|
 | B/A | .57059 | .93171 | .92944 | .94434 |
 | C/A | .48824 | .33902 | .34732 | .33393 |
@@ -180,7 +176,7 @@ That later model is not included in this historical reproduction.
 
 ## Files generated
 
-- b1555_images.csv — observed data, published model, direct C predictions,
+- b1555_images.csv — observed data, published model, direct Java predictions,
   refit predictions, differences from Table 5, ratios and delays for both
   redshift scenarios.
 - b1555_parameters.csv — input vs refit, objective breakdown and alternate sigma.
@@ -192,11 +188,9 @@ That later model is not included in this historical reproduction.
 
 ## Verification and limitations
 
-The original v3 9827 numerical assertions and command-line checks pass, plus a
-case-specific regression test against the paper's positions (within 1.5 mas),
+The case-specific regression checks the paper's positions (within 1.5 mas),
 magnifications (within 3%), parities, delays (within .003 h^-1 days), objective
-and output dimensions. Built/tested using GCC on Linux; native macOS/CMake not
-tested in this environment. No FITS radio map, beam-convolved flux measurement,
+and output dimensions. No FITS radio map, beam-convolved flux measurement,
 PSF, disc, dark matter subhalo, external shear, uncertainty sampling or full
 covariance modelling is implemented in the case study. This reproduces the
 historical model's numerical predictions, not the original raw observations

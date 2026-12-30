@@ -27,7 +27,7 @@ distribution to fluxes, delays and cosmological distances.
 - $\boldsymbol\theta=(x,y)$ is an observed direction relative to the lens.
   $\boldsymbol\beta(\boldsymbol\theta)$ is a mapped ray and
   $\boldsymbol\beta_s$ is a prescribed source position.
-- Angular coordinates and the mass scale $b$ use arcseconds in C. Physical
+- Angular coordinates and the mass scale $b$ use arcseconds in Java. Physical
   distance formulae use angles in radians. The polar angle $\varphi$ is
   in radians and runs counterclockwise from the major axis.
 - $R=|\boldsymbol\theta|$, $\boldsymbol n=(\cos\varphi,\sin\varphi)$,

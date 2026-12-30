@@ -27,13 +27,13 @@ $$
 |\mu_+|+|\mu_-|=\frac{2b}{B}.
 $$
 
-At $B/b=0.2$, the [reference catalogue](../../reference/strong-lens-v3/double_images.csv)
+At $B/b=0.2$, the [reference catalogue](../../src/test/resources/reference/strong-lens-v3/double_images.csv)
 gives $+6$ and $-4$. The inner image fades as $B\to b$ from below.
 
 ## Numerical interpretation
 
-[`lens_evaluate`](../../src/lens.c) returns infinity at an exactly zero
-determinant. [`add_image`](../../src/point_solver.c) treats
+[`Lens.evaluate`](../../src/main/java/lensing/physics/Lens.java) returns infinity at an exactly zero
+determinant. [`PointSolver.Image.type`](../../src/main/java/lensing/physics/PointSolver.java) treats
 $|\det A|\le10^{-10}$ as critical and marks the solution unresolved.
 The catalogue then uses zero for the parity flag. Infinity in this
 case indicates an unresolved point-source limit. For an extended source

@@ -31,7 +31,7 @@ change the source at every grid point.
 Near an image the leading change is
 $\delta\Phi\simeq\delta\boldsymbol\theta^T A\delta\boldsymbol\theta/2$.
 The symmetric Hessian has real eigenvalues. Their product and sum give
-the classification used by [`add_image`](../../src/point_solver.c).
+the classification used by [`PointSolver.Image.type`](../../src/main/java/lensing/physics/PointSolver.java).
 
 | Determinant | Trace | Classification |
 |---|---|---|
@@ -45,10 +45,10 @@ $\boldsymbol n^T A\boldsymbol n=\boldsymbol n^T M\boldsymbol n>0$
 because the radial mass curvature vanishes. A regular maximum therefore
 cannot occur under the allowed shear bound.
 
-![Arrival surface of the spherical double](../../reference/strong-lens-v3/double_arrival.png)
+![Arrival surface of the spherical double](../../src/test/resources/reference/strong-lens-v3/double_arrival.png)
 
-[`test_point_solver.c`](../../tests/test_point_solver.c) compares central
-differences of [`lens_fermat`](../../src/fermat.c) with the mapped residual
+[`PhysicsTest.java`](../../src/test/java/lensing/physics/PhysicsTest.java) compares central
+differences of [`Fermat.at`](../../src/main/java/lensing/physics/Fermat.java) with the mapped residual
 in both coordinates. This tests the potential signs independently of
 the image search.
 

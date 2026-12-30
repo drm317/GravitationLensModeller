@@ -11,7 +11,7 @@ distribution and line of sight are independently constrained.
 
 ## The discovery-model convention
 
-[`chi` and `time_delay_distance`](../../src/b1555_model.c) implement the
+[`Cosmology.chi` and `timeDelayDistance`](../../src/main/java/lensing/b1555/Cosmology.java) implement the
 flat, matter-only Einstein–de Sitter geometry used for the reconstruction.
 The radial comoving distance and angular-diameter distances are
 

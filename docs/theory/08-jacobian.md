@@ -15,8 +15,8 @@ $$
 
 Applying the chain rule gives
 $H=K\boldsymbol t\boldsymbol t^T$ and $A=M-H$.
-[`lens_evaluate`](../../src/lens.c) constructs the entries of
-[`Mat2`](../../include/lens.h) with the following signs,
+[`Lens.evaluate`](../../src/main/java/lensing/physics/Lens.java) constructs the entries of
+[`Lens.Evaluation`](../../src/main/java/lensing/physics/Lens.java) with the following signs,
 
 $$
 A=\begin{pmatrix}
@@ -34,12 +34,12 @@ $$
 \det A=\det M-(1+\gamma_1)H_{11}-(1-\gamma_1)H_{22}-2\gamma_2H_{12}.
 $$
 
-This is the expression stored in `out->det`. Near the centre $K$ grows
+This is the expression stored in `Lens.Evaluation.det()`. Near the centre $K$ grows
 as $1/R$. Computing two products of order $K^2$ and subtracting them
 can lose precision. The expanded expression cancels those terms before
 floating-point evaluation.
 
-[`test_lens.c`](../../tests/test_lens.c) perturbs each coordinate in both
+[`PhysicsTest.java`](../../src/test/java/lensing/physics/PhysicsTest.java) perturbs each coordinate in both
 directions. Each difference quotient estimates one column of $A$.
 The suite also checks symmetry and agreement with the independent
 convergence and shear formula for the determinant.

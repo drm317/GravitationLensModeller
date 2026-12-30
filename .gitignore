@@ -1,7 +1,6 @@
 /build/
+/target/
 /output/
-/lens
-/b1555
 /test_lens
 /test_point_solver
 /results/

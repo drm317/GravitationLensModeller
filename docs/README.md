@@ -12,6 +12,6 @@ The manual develops a single-plane singular isothermal ellipsoid with optional e
 For a first calculation, follow the [worked double](THEORY_TO_CODE.md).
 For output formats and command options see the [simulator guide](STRONG_LENS_V3.md).
 The [B1555+375 study](B1555_DISCOVERY.md) compares the published lens model with a local fit.
-[Reference outputs](../reference/README.md) provide archived data for comparison.
+[Reference outputs](../src/test/resources/reference/README.md) provide archived data for comparison.
 
 [Project and build instructions](../README.md)

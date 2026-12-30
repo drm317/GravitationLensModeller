@@ -1,6 +1,6 @@
 # Gravitational Lensing
 
-This C (C17) project models strong gravitational lensing by a singular isothermal
+This Java 21 project models strong gravitational lensing by a singular isothermal
 ellipsoid (SIE) with optional external shear. A circular mass distribution
 gives the singular isothermal sphere (SIS) limit. The project provides two
 executables that share the same lens equations.
@@ -17,47 +17,51 @@ The [scientific manual](docs/README.md) includes a [15-chapter theory sequence](
 and [scientific references](docs/references/README.md).
 
 The [theory-to-code walkthrough](docs/THEORY_TO_CODE.md) follows a two-image
-lens from the deflection equation to the C functions, output columns and
+lens from the deflection equation to the Java methods, output columns and
 numerical tests that predict its magnifications and arrival times.
 
 ## Build and verification
 
-The numerical code requires a C17 compiler, the C standard library and the
-system mathematics library. The supplied presets require CMake 3.22 or later
-and Ninja. The regression scripts require a POSIX shell and standard Unix
-utilities. Run the following commands from the repository root.
+Use Maven 3.8.7 or newer with JDK 21 or newer. Run `mvn -version` to
+check the JDK Maven uses. The [Maven build](pom.xml) targets Java 21.
+JUnit is a test dependency. The application uses only the Java standard library.
 
 ```sh
-cmake --preset debug
-cmake --build --preset debug
-ctest --preset debug
+mvn clean verify
+java -jar target/lensing.jar --help
 ```
 
-Each preset creates a separate directory under `build/`. Use the same preset
-for configuration, compilation and testing.
+Run `mvn test` for the tests alone or `mvn package` to test and build the
+executable JAR. The POSIX shortcuts `./lens`, `./b1555` and `./plot` use
+`target/classes` after `mvn compile` or any later build phase. You can also
+run the packaged programs directly with `java -jar target/lensing.jar`,
+`java -cp target/lensing.jar lensing.b1555.B1555` and
+`java -cp target/lensing.jar lensing.plot.Plot`.
 
-| Preset | Compiler command | Purpose |
-|---|---|---|
-| `debug` | `gcc` | C17 development and debugging |
-| `release` | `gcc` | Optimised C17 calculations |
-| `clang` | `clang` | C17 compiler compatibility checks |
-| `sanitize` | `clang` | AddressSanitizer and UndefinedBehaviorSanitizer |
-| `c23` | `clang` | Experimental C23 build |
+The test suite checks the analytical limits, finite
+differences, image recovery and both command-line programs. It also compares
+generated tables, metadata and binary rasters with the archived examples
+and verifies that all three plotting commands produce readable PNGs.
 
-CTest runs numerical tests for the lens mapping, ray tracing, point-image
-solver and Fermat potential, followed by regression tests for both executables.
-The alternative command `make test` builds and tests the executables in the
-repository root. With Make, use `./lens` and `./b1555` in the examples below.
+### Maven project layout
+
+| Directory | Contents |
+|---|---|
+| `src/main/java/lensing/physics` | Lens equations, ray tracing, point solver and arrival times |
+| `src/main/java/lensing/cli` | Simulator, configuration and example runs |
+| `src/main/java/lensing/b1555` | Discovery model, cosmology and parameter fitting |
+| `src/main/java/lensing/io` | Shared CSV output |
+| `src/main/java/lensing/plot` | Plot data readers and PNG rendering |
+| `src/test/java/lensing` | JUnit tests for physics and command-line workflows |
+| `src/test/resources/reference` | Archived comparison data and figures used by tests and documentation |
+| `target` | Compiled classes, test reports and executable JAR |
 
 ### Development container
 
-The [development container](.devcontainer/devcontainer.json) provides a Linux
-toolchain and the plotting dependencies. Start Docker, open the repository in
-Visual Studio Code with the Dev Containers extension installed, and select
-**Dev Containers: Reopen in Container**. The initial setup builds the debug
-preset and runs CTest. The supplied [debug configurations](.vscode/launch.json)
-cover both executables. The container enables process tracing for debugging
-and provides passwordless sudo. Use it with trusted project code.
+Open the repository in VS Code and select **Dev Containers: Reopen in Container**.
+The [container](.devcontainer/devcontainer.json) includes OpenJDK 21 and
+runs the tests during setup. The [debug configurations](.vscode/launch.json)
+launch the default quad and B1555 models.
 
 ## General lens simulation
 
@@ -66,7 +70,8 @@ adopts an illustrative time-delay distance of 1,000 Mpc and samples the
 Fermat potential on a 200 × 200 grid.
 
 ```sh
-cmake --build --preset debug --target run_quad
+mkdir -p output/quad
+./lens --prefix output/quad/quad --time-delay-distance 1000 --fermat-grid 200
 ```
 
 For a circular lens with two discrete images, specify the parameters directly.
@@ -74,7 +79,7 @@ The output directory must exist before execution.
 
 ```sh
 mkdir -p output/double
-./build/debug/lens .2 0 .05 1 1 0 0 4 --point-only \
+./lens .2 0 .05 1 1 0 0 4 --point-only \
     --time-delay-distance 1000 --fermat-grid 200 --prefix output/double/double
 ```
 
@@ -112,12 +117,13 @@ to the earliest discrete image. The `delay_days` column remains empty unless
 `--time-delay-distance` supplies the distance in Mpc, including the lens
 redshift factor. See [Strong-lens model and numerical methods](docs/STRONG_LENS_V3.md)
 for the equations, sampling conventions and limitations. The command
-`./build/debug/lens --help` lists the available options.
+`./lens --help` lists the available options.
 
 ## CLASS B1555+375 reconstruction
 
 ```sh
-cmake --build --preset debug --target run_b1555
+mkdir -p output/b1555
+./b1555 output/b1555/b1555
 ```
 
 The calculation uses the observations and model parameters reported by
@@ -146,39 +152,48 @@ observational constraints and differences from the published predictions.
 
 The program writes the image catalogue, model parameters, both sets of
 critical curves and caustics, and the refitted Fermat surface to
-`output/b1555/`. With Make, `make reproduce` writes the results to `results/`.
+`output/b1555/`. Use a different prefix to choose another destination.
 
 ## Figures and reference data
 
-Plotting requires Python 3, NumPy, Matplotlib and Pillow. When CMake detects
-Python at configuration time, the following targets regenerate the numerical
-outputs and render PNG figures.
+Regenerate all four archived simulations under `examples/generated/` with the packaged example runner.
 
 ```sh
-cmake --build --preset debug --target plot_quad
-cmake --build --preset debug --target plot_b1555
+java -cp target/lensing.jar lensing.cli.Examples
 ```
 
-The targets overwrite previous runs in `output/quad/` and `output/b1555/`.
+After running the quad and B1555 commands above, plot their files using the original prefixes. Each command
+accepts an optional `--output FILE.png`. The arrival plot requires a
+raster and a Fermat grid from the same run.
+
+```sh
+./plot lens output/quad/quad
+./plot arrival output/quad/quad
+./plot b1555 output/b1555/b1555
+```
+
+These commands overwrite previous figures in `output/quad/` and `output/b1555/`.
 Use a distinct output prefix to retain individual simulations. The
-[archived results](reference/) are available for comparison and remain
+[archived results](src/test/resources/reference/) are available for comparison and remain
 independent of generated outputs.
 
 ## Scientific modules
 
 | Operation | Implementation |
 |---|---|
-| Evaluate deflection, lens mapping and Jacobian, trace critical curves and caustics | [lens.c](src/lens.c) |
-| Locate discrete images and classify stationary points | [point_solver.c](src/point_solver.c) |
-| Evaluate the Fermat potential and convert differences to time delays | [fermat.c](src/fermat.c) |
-| Integrate Gaussian surface brightness by inverse ray tracing | [ray_tracing.c](src/ray_tracing.c) |
-| Transform sky coordinates, match images and calculate observational residuals | [b1555_model.c](src/b1555_model.c) |
-| Estimate model parameters by damped least squares | [b1555_fit.c](src/b1555_fit.c) |
+| Evaluate deflection, lens mapping and Jacobian, trace critical curves and caustics | [Lens.java](src/main/java/lensing/physics/Lens.java) |
+| Locate discrete images and classify stationary points | [PointSolver.java](src/main/java/lensing/physics/PointSolver.java) |
+| Evaluate the Fermat potential and convert differences to time delays | [Fermat.java](src/main/java/lensing/physics/Fermat.java) |
+| Integrate Gaussian surface brightness by inverse ray tracing | [RayTracing.java](src/main/java/lensing/physics/RayTracing.java) |
+| Transform sky coordinates, match images and calculate observational residuals | [B1555Model.java](src/main/java/lensing/b1555/B1555Model.java) |
+| Estimate model parameters by damped least squares | [B1555Fit.java](src/main/java/lensing/b1555/B1555Fit.java) |
 
-The [public headers](include/) expose the reusable lensing calculations.
-[main.c](src/main.c) and [b1555.c](src/b1555.c) coordinate the two workflows.
-[simulation.c](src/simulation.c) and [b1555_report.c](src/b1555_report.c)
-produce the corresponding data products using shared [file handling](src/output.c).
+The [physics package](src/main/java/lensing/physics/) exposes immutable records
+for angles, models and results. The general simulator starts in
+[Main](src/main/java/lensing/cli/Main.java) and writes files through
+[Simulation](src/main/java/lensing/cli/Simulation.java). The case study starts in
+[B1555](src/main/java/lensing/b1555/B1555.java). Both use the same
+[point solver](src/main/java/lensing/physics/PointSolver.java).
 
 ## Licence
 

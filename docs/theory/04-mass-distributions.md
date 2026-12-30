@@ -32,10 +32,10 @@ units is $\kappa=b/(2m)$. A contour $m=m_0$ has semiaxes
 $m_0/\sqrt q$ and $m_0\sqrt q$, area $\pi m_0^2$ and axis ratio $q$.
 Thus $b$ sets a mass scale even when the critical radius varies with angle.
 
-[`lens_valid`](../../src/lens.c) accepts finite $b\ge0$ and
-$0.01\le q\le1$. [`angular_b`](../../src/b1555_model.c) converts the
+[`Lens`](../../src/main/java/lensing/physics/Lens.java) accepts finite $b\ge0$ and
+$0.01\le q\le1$. [`Cosmology.angularB`](../../src/main/java/lensing/b1555/Cosmology.java) converts the
 dispersion normalisation to arcseconds for the discovery model. Its
-inverse `sigma_from_b` uses the same convention. The CLI parameter
+inverse `Cosmology.dispersion` uses the same convention. The CLI parameter
 `sigma` in `lens` is instead the angular width of the source.
 
 
